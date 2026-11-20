@@ -37,6 +37,7 @@ ruleset requires. `example/` calls the module with `source = "../"`; the README 
 - A change to an input or an output updates `variables.tf` or `outputs.tf`, the README's tables and the example.
 - Pull request bodies use the template of `gatling-agent-poc`'s `pr` skill: the vault task line (`Closes:` or `Task:`,
   a link to the task's note), then Merge Danger, TL;DR, Why, Sketch and Evidence.
+- Dependabot's pull requests are squashed and merged by the `Auto Merge` workflow once their `Build` passes.
 - Keep the module to the minimum that works: no input, resource or provider without a user's need.
 
 ## Release
