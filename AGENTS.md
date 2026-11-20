@@ -38,6 +38,8 @@ ruleset requires. `example/` calls the module with `source = "../"`; the README 
 - Pull request bodies use the template of `gatling-agent-poc`'s `pr` skill: the vault task line (`Closes:` or `Task:`,
   a link to the task's note), then Merge Danger, TL;DR, Why, Sketch and Evidence.
 - Dependabot's pull requests are squashed and merged by the `Auto Merge` workflow once their `Build` passes.
+- `main` requires signed commits: the `Release` workflow makes its commits through GitHub's API, which signs them
+  (`.github/scripts/commit-via-api.sh`), never with `git push`.
 - Keep the module to the minimum that works: no input, resource or provider without a user's need.
 
 ## Release
