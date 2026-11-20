@@ -42,19 +42,19 @@ server that converts JMeter test plans into Gatling simulations for the AI assis
      subscription_id = "<SubscriptionUUID>"
    }
 
-   module "ai-server" {
+   module "ai_server" {
      source              = "gatling/ai-server/azure"
-     resource-group-name = "<ResourceGroup>"
+     resource_group_name = "<ResourceGroup>"
      location            = "<Region>"
-     key-vault-id        = "/subscriptions/<SubscriptionUUID>/resourceGroups/<ResourceGroup>/providers/Microsoft.KeyVault/vaults/<Vault>"
+     key_vault_id        = "/subscriptions/<SubscriptionUUID>/resourceGroups/<ResourceGroup>/providers/Microsoft.KeyVault/vaults/<Vault>"
 
      server = {
        model = {
-         base-url          = "https://api.anthropic.com/v1/"
+         base_url          = "https://api.anthropic.com/v1/"
          name              = "<Model>"
-         api-key-secret-id = "https://<Vault>.vault.azure.net/secrets/gatling-ai-model-api-key"
+         api_key_secret_id = "https://<Vault>.vault.azure.net/secrets/gatling-ai-model-api-key"
        }
-       request-state-key-secret-id = "https://<Vault>.vault.azure.net/secrets/gatling-ai-request-state-key"
+       request_state_key_secret_id = "https://<Vault>.vault.azure.net/secrets/gatling-ai-request-state-key"
      }
 
      container = {
@@ -63,7 +63,7 @@ server that converts JMeter test plans into Gatling simulations for the AI assis
    }
 
    output "url" {
-     value = module.ai-server.url
+     value = module.ai_server.url
    }
    ```
 
@@ -103,17 +103,17 @@ Secrets User role; if the first `terraform apply` still fails because the identi
 | Name                                 | Description                                                                                                                                                                             | Default                                |
 |--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------|
 | `name`                               | Name of the container app, which starts its URL. The environment (`<name>-env`) and the identity (`<name>-identity`) are named after it.                                                 | `gatling-ai-server`                    |
-| `resource-group-name`                | Resource group name.                                                                                                                                                                    | required                               |
+| `resource_group_name`                | Resource group name.                                                                                                                                                                    | required                               |
 | `location`                           | Azure region.                                                                                                                                                                           | required                               |
-| `key-vault-id`                       | Resource ID of the Key Vault that holds the server's secrets.                                                                                                                           | required                               |
-| `key-vault-authorization`            | Permission model of the Key Vault: `rbac` grants the identity the Key Vault Secrets User role on the vault, `access-policy` adds an access policy that lets it get secrets. It must match the vault's: `az keyvault show --name <Vault> --query properties.enableRbacAuthorization` prints `true` for `rbac`. | `rbac`                                 |
+| `key_vault_id`                       | Resource ID of the Key Vault that holds the server's secrets.                                                                                                                           | required                               |
+| `key_vault_authorization`            | Permission model of the Key Vault: `rbac` grants the identity the Key Vault Secrets User role on the vault, `access-policy` adds an access policy that lets it get secrets. It must match the vault's: `az keyvault show --name <Vault> --query properties.enableRbacAuthorization` prints `true` for `rbac`. | `rbac`                                 |
 | `container.image`                    | The server's image.                                                                                                                                                                     | `gatlingcorp/gatling-ai-server:latest` |
 | `container.cpu`, `container.memory`  | vCPU and memory, a Consumption pair whose memory is twice the CPU, from `0.25` and `0.5Gi` to `2` and `4Gi`. The JVM's heap may grow to 75% of the memory.                              | `1.0`, `2Gi`                           |
 | `container.environment`              | The server's other settings, as environment variables: the [configuration reference](https://docs.gatling.io/ai/server/configuration/) lists them. It cannot set the variables the module sets, under any profile, nor pass them as `-D` system properties. | `{}`                                   |
-| `server.model.base-url`              | The root of the OpenAI-compatible model endpoint, HTTPS.                                                                                                                                | required                               |
+| `server.model.base_url`              | The root of the OpenAI-compatible model endpoint, HTTPS.                                                                                                                                | required                               |
 | `server.model.name`                  | The model's name at the provider.                                                                                                                                                       | required                               |
-| `server.model.api-key-secret-id`     | Key Vault secret ID of the model API key.                                                                                                                                               | required                               |
-| `server.request-state-key-secret-id` | Key Vault secret ID of the request state key, 32 random bytes or more in base64. Without it, conversions are not handed back past 3 minutes, and stateless clients are asked no question. | `null`                                 |
+| `server.model.api_key_secret_id`     | Key Vault secret ID of the model API key.                                                                                                                                               | required                               |
+| `server.request_state_key_secret_id` | Key Vault secret ID of the request state key, 32 random bytes or more in base64. Without it, conversions are not handed back past 3 minutes, and stateless clients are asked no question. | `null`                                 |
 | `tags`                               | Tags of the container app, its environment and its identity.                                                                                                                            | `{}`                                   |
 
 The module sets these server settings itself: `GATLING_SERVER_PUBLIC_BASE_URL` (the app's HTTPS address),
@@ -126,7 +126,7 @@ The module sets these server settings itself: `GATLING_SERVER_PUBLIC_BASE_URL` (
 | Name               | Description                                                                                  |
 |--------------------|----------------------------------------------------------------------------------------------|
 | `url`              | The server's HTTPS URL, its `GATLING_SERVER_PUBLIC_BASE_URL`. MCP clients connect to `<url>/mcp`. |
-| `container-app-id` | Resource ID of the container app.                                                            |
+| `container_app_id` | Resource ID of the container app.                                                            |
 
 ## Conversions longer than 3 minutes
 

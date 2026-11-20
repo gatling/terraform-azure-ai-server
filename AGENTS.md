@@ -25,7 +25,7 @@ ruleset requires. `example/` calls the module with `source = "../"`; the README 
 
 ## Conventions
 
-- Inputs and outputs are kebab-case, as in the control plane's modules.
+- Inputs, outputs and the attributes of object inputs are snake_case, as Terraform's style guide names them.
 - Commit subjects are conventional, `type: summary` with no scope (`feat: ...`, `fix: ...`, `chore: ...`).
 - Each user-visible change adds one `- ` bullet to `CHANGELOG.md` in the same pull request. `CHANGELOG.md` holds the
   unreleased changes only, `No changes` when there are none: it becomes the next release's notes.

@@ -9,12 +9,12 @@ variable "name" {
   }
 }
 
-variable "resource-group-name" {
+variable "resource_group_name" {
   description = "Resource group name."
   type        = string
 
   validation {
-    condition     = length(var.resource-group-name) > 0
+    condition     = length(var.resource_group_name) > 0
     error_message = "Resource group must not be empty."
   }
 }
@@ -29,24 +29,24 @@ variable "location" {
   }
 }
 
-variable "key-vault-id" {
+variable "key_vault_id" {
   description = "Resource ID of the Key Vault that holds the server's secrets."
   type        = string
 
   validation {
-    condition     = can(regex("(?i)^/subscriptions/[^/]+/resourceGroups/[^/]+/providers/Microsoft\\.KeyVault/vaults/[^/]+$", var.key-vault-id))
-    error_message = "key-vault-id must be a Key Vault resource ID: /subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.KeyVault/vaults/<name>."
+    condition     = can(regex("(?i)^/subscriptions/[^/]+/resourceGroups/[^/]+/providers/Microsoft\\.KeyVault/vaults/[^/]+$", var.key_vault_id))
+    error_message = "key_vault_id must be a Key Vault resource ID: /subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.KeyVault/vaults/<name>."
   }
 }
 
-variable "key-vault-authorization" {
+variable "key_vault_authorization" {
   description = "Permission model of the Key Vault: 'rbac' grants the identity the Key Vault Secrets User role on the vault; 'access-policy' adds an access policy that lets it get secrets."
   type        = string
   default     = "rbac"
 
   validation {
-    condition     = contains(["rbac", "access-policy"], var.key-vault-authorization)
-    error_message = "key-vault-authorization must be either 'rbac' or 'access-policy'."
+    condition     = contains(["rbac", "access-policy"], var.key_vault_authorization)
+    error_message = "key_vault_authorization must be either 'rbac' or 'access-policy'."
   }
 }
 
@@ -88,16 +88,16 @@ variable "server" {
   description = "The server's settings: the model endpoint that ports the plans' code snippets, and the Key Vault secret IDs of its API key and of the request state key."
   type = object({
     model = object({
-      base-url          = string
+      base_url          = string
       name              = string
-      api-key-secret-id = string
+      api_key_secret_id = string
     })
-    request-state-key-secret-id = optional(string)
+    request_state_key_secret_id = optional(string)
   })
 
   validation {
-    condition     = can(regex("^https?://", var.server.model.base-url))
-    error_message = "server.model.base-url must be the endpoint's URL, such as https://api.anthropic.com/v1/."
+    condition     = can(regex("^https?://", var.server.model.base_url))
+    error_message = "server.model.base_url must be the endpoint's URL, such as https://api.anthropic.com/v1/."
   }
 
   validation {
@@ -106,13 +106,13 @@ variable "server" {
   }
 
   validation {
-    condition     = can(regex("^https://[^/]+/secrets/[^/]+(/[^/]+)?$", var.server.model.api-key-secret-id))
-    error_message = "server.model.api-key-secret-id must be a Key Vault secret ID: https://<vault>.vault.azure.net/secrets/<name>."
+    condition     = can(regex("^https://[^/]+/secrets/[^/]+(/[^/]+)?$", var.server.model.api_key_secret_id))
+    error_message = "server.model.api_key_secret_id must be a Key Vault secret ID: https://<vault>.vault.azure.net/secrets/<name>."
   }
 
   validation {
-    condition     = var.server.request-state-key-secret-id == null || can(regex("^https://[^/]+/secrets/[^/]+(/[^/]+)?$", var.server.request-state-key-secret-id))
-    error_message = "server.request-state-key-secret-id must be a Key Vault secret ID: https://<vault>.vault.azure.net/secrets/<name>."
+    condition     = var.server.request_state_key_secret_id == null || can(regex("^https://[^/]+/secrets/[^/]+(/[^/]+)?$", var.server.request_state_key_secret_id))
+    error_message = "server.request_state_key_secret_id must be a Key Vault secret ID: https://<vault>.vault.azure.net/secrets/<name>."
   }
 }
 

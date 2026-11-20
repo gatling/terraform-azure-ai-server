@@ -1,13 +1,13 @@
 resource "azurerm_container_app_environment" "gatling_container_env" {
   name                = "${var.name}-env"
-  resource_group_name = var.resource-group-name
+  resource_group_name = var.resource_group_name
   location            = var.location
   tags                = var.tags
 }
 
 resource "azurerm_container_app" "gatling_container" {
   name                         = var.name
-  resource_group_name          = var.resource-group-name
+  resource_group_name          = var.resource_group_name
   container_app_environment_id = azurerm_container_app_environment.gatling_container_env.id
   # One replica of one revision: the server keeps its conversions, uploads and downloads in memory.
   revision_mode = "Single"
@@ -30,8 +30,8 @@ resource "azurerm_container_app" "gatling_container" {
   dynamic "secret" {
     for_each = local.secrets
     content {
-      name                = secret.value.secret-name
-      key_vault_secret_id = secret.value.secret-id
+      name                = secret.value.secret_name
+      key_vault_secret_id = secret.value.secret_id
       identity            = azurerm_user_assigned_identity.gatling_identity.id
     }
   }
@@ -58,7 +58,7 @@ resource "azurerm_container_app" "gatling_container" {
         for_each = local.secrets
         content {
           name        = env.value.name
-          secret_name = env.value.secret-name
+          secret_name = env.value.secret_name
         }
       }
 

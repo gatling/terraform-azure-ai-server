@@ -5,26 +5,26 @@ provider "azurerm" {
 
 # Deploy Gatling AI Server on Azure Container Apps
 # Reference: https://docs.gatling.io/ai/server/
-module "ai-server" {
+module "ai_server" {
   # From the Terraform Registry: source = "gatling/ai-server/azure", with the module's version
   source              = "../"
-  resource-group-name = "<ResourceGroup>"
+  resource_group_name = "<ResourceGroup>"
   location            = "<Region>"
-  key-vault-id        = "/subscriptions/<SubscriptionUUID>/resourceGroups/<ResourceGroup>/providers/Microsoft.KeyVault/vaults/<Vault>"
+  key_vault_id        = "/subscriptions/<SubscriptionUUID>/resourceGroups/<ResourceGroup>/providers/Microsoft.KeyVault/vaults/<Vault>"
 
   server = {
     # Any OpenAI-compatible endpoint: Anthropic, OpenAI, Azure OpenAI, a gateway of your own
     model = {
-      base-url          = "https://api.anthropic.com/v1/"
+      base_url          = "https://api.anthropic.com/v1/"
       name              = "<Model>"
-      api-key-secret-id = "https://<Vault>.vault.azure.net/secrets/<ModelApiKeySecret>"
+      api_key_secret_id = "https://<Vault>.vault.azure.net/secrets/<ModelApiKeySecret>"
     }
     # Lets a client that retries follow a conversion past 3 min, and ask stateless clients their questions
-    request-state-key-secret-id = "https://<Vault>.vault.azure.net/secrets/<RequestStateKeySecret>"
+    request_state_key_secret_id = "https://<Vault>.vault.azure.net/secrets/<RequestStateKeySecret>"
   }
 
   # name                    = "gatling-ai-server"
-  # key-vault-authorization = "rbac"
+  # key_vault_authorization = "rbac"
   # container = {
   #   image  = "gatlingcorp/gatling-ai-server:<Version>"
   #   cpu    = 1.0
@@ -39,5 +39,5 @@ module "ai-server" {
 }
 
 output "url" {
-  value = module.ai-server.url
+  value = module.ai_server.url
 }

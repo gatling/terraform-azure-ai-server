@@ -3,7 +3,7 @@ output "url" {
   value       = "https://${azurerm_container_app.gatling_container.ingress[0].fqdn}"
 }
 
-output "container-app-id" {
+output "container_app_id" {
   description = "Resource ID of the container app."
   value       = azurerm_container_app.gatling_container.id
 }
