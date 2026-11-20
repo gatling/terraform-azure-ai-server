@@ -113,12 +113,12 @@ Secrets User role; if the first `terraform apply` still fails because the identi
 | `server.model.base-url`              | The root of the OpenAI-compatible model endpoint, HTTPS.                                                                                                                                | required                               |
 | `server.model.name`                  | The model's name at the provider.                                                                                                                                                       | required                               |
 | `server.model.api-key-secret-id`     | Key Vault secret ID of the model API key.                                                                                                                                               | required                               |
-| `server.request-state-key-secret-id` | Key Vault secret ID of the request state key, 32 random bytes or more in base64. Without it, conversions are not handed back past 3 minutes 30 seconds, and stateless clients are asked no question. | `null`                                 |
+| `server.request-state-key-secret-id` | Key Vault secret ID of the request state key, 32 random bytes or more in base64. Without it, conversions are not handed back past 3 minutes, and stateless clients are asked no question. | `null`                                 |
 | `tags`                               | Tags of the container app, its environment and its identity.                                                                                                                            | `{}`                                   |
 
 The module sets these server settings itself: `GATLING_SERVER_PUBLIC_BASE_URL` (the app's HTTPS address),
 `GATLING_MODEL_ENDPOINT_BASE_URL`, `GATLING_MODEL_ENDPOINT_MODEL`, `GATLING_MODEL_ENDPOINT_API_KEY` and
-`GATLING_MCP_REQUEST_STATE_KEY` (from Key Vault), `GATLING_SERVER_SYNC_TIMEOUT=PT3M30S` and
+`GATLING_MCP_REQUEST_STATE_KEY` (from Key Vault), `GATLING_SERVER_SYNC_TIMEOUT=PT3M` and
 `GATLING_MCP_CONTINUE_ON_RETRY=true`.
 
 ## Outputs
@@ -128,15 +128,15 @@ The module sets these server settings itself: `GATLING_SERVER_PUBLIC_BASE_URL` (
 | `url`              | The server's HTTPS URL, its `GATLING_SERVER_PUBLIC_BASE_URL`. MCP clients connect to `<url>/mcp`. |
 | `container-app-id` | Resource ID of the container app.                                                            |
 
-## Conversions longer than 3 minutes 30 seconds
+## Conversions longer than 3 minutes
 
 Azure Container Apps ends every HTTP request at
 [240 seconds](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview). The module therefore sets
-`GATLING_SERVER_SYNC_TIMEOUT=PT3M30S` and `GATLING_MCP_CONTINUE_ON_RETRY=true`: a tool call waits 3 minutes 30 seconds
-for its conversion, and a conversion still running then is handed back to a client on a stateless MCP session, which
-follows it by retrying. This needs the request state key.
+`GATLING_SERVER_SYNC_TIMEOUT=PT3M` and `GATLING_MCP_CONTINUE_ON_RETRY=true`: a tool call waits 3 minutes for its
+conversion, 60 seconds under that limit as the server asks of any proxy, and a conversion still running then is handed
+back to a client on a stateless MCP session, which follows it by retrying. This needs the request state key.
 
-On Azure Container Apps, a conversion that runs past 3 minutes 30 seconds is canceled for a client that cannot retry.
+On Azure Container Apps, a conversion that runs past 3 minutes is canceled for a client that cannot retry.
 If you need longer conversions, use the Helm chart on AKS.
 
 ## One replica

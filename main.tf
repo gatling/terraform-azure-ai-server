@@ -6,9 +6,9 @@ locals {
     GATLING_SERVER_PUBLIC_BASE_URL  = local.public_base_url
     GATLING_MODEL_ENDPOINT_BASE_URL = var.server.model.base-url
     GATLING_MODEL_ENDPOINT_MODEL    = var.server.model.name
-    # Container Apps ends every HTTP request at 240 s: a tool call waits 3 min 30 s, then hands a conversion still
-    # running back to a client on a stateless MCP session, which follows it by retrying.
-    GATLING_SERVER_SYNC_TIMEOUT   = "PT3M30S"
+    # Container Apps ends every HTTP request at 240 s: a tool call waits 3 min, 60 s under it as the server asks of
+    # any proxy, then hands a conversion still running back to a client on a stateless MCP session, which retries.
+    GATLING_SERVER_SYNC_TIMEOUT   = "PT3M"
     GATLING_MCP_CONTINUE_ON_RETRY = "true"
   })
   secrets = concat(
