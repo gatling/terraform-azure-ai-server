@@ -5,14 +5,9 @@ plans into Gatling simulations, on Azure Container Apps. The module is at the ro
 JMeter plan to try a first conversion with in `samples/`. It follows
 [terraform-azure-control-plane](https://github.com/gatling/terraform-azure-control-plane).
 
-## Design
+## Settings
 
-The design is recorded in the vault task
-[Deploy gatling-ai-server on Azure with a Terraform module (2026-11-19)](https://github.com/gatling/gatling-agent-vault/blob/main/Tasks/2026/11/Deploy%20gatling-ai-server%20on%20Azure%20with%20a%20Terraform%20module%20%282026-11-19%29.md)
-of `gatling/gatling-agent-vault`, and its journal. The server's settings are listed in the
-[configuration reference](https://docs.gatling.io/ai/server/configuration/) and in `gatling-agent-poc`'s
-`gatling-mcp-quarkus/application/gatling-ai-server/src/main/docker/README.md`: check a setting's name there before
-using it.
+The server's settings are listed in the [configuration reference](https://docs.gatling.io/ai/server/configuration/): check a setting's name there before using it.
 
 ## Check a change
 
@@ -35,8 +30,7 @@ ruleset requires. `example/` calls the module with `source = "../"`; the README 
 - Each user-visible change adds one `- ` bullet to `CHANGELOG.md` in the same pull request. `CHANGELOG.md` holds the
   unreleased changes only, `No changes` when there are none: it becomes the next release's notes.
 - A change to an input or an output updates `variables.tf` or `outputs.tf`, the README's tables and the example.
-- Pull request bodies use the template of `gatling-agent-poc`'s `pr` skill: the vault task line (`Closes:` or `Task:`,
-  a link to the task's note), then Merge Danger, TL;DR, Why, Sketch and Evidence.
+- Pull request bodies hold the sections Merge Danger, TL;DR, Why, Sketch and Evidence, in that order.
 - Dependabot's pull requests are squashed and merged by the `Auto Merge` workflow once their `Build` passes.
 - `main` requires signed commits: the `Release` workflow makes its commits through GitHub's API, which signs them
   (`.github/scripts/commit-via-api.sh`), never with `git push`.
