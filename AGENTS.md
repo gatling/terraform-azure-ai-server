@@ -50,7 +50,7 @@ A change must keep these true:
 
 1. One replica: `min_replicas = max_replicas = 1` and `revision_mode = "Single"`. The server keeps its conversions,
    uploads and downloads in memory; a second replica would share none of them.
-2. `GATLING_SERVER_SYNC_TIMEOUT=PT3M30S` and `GATLING_MCP_CONTINUE_ON_RETRY=true` are always set, and
+2. `GATLING_SERVER_SYNC_TIMEOUT=PT3M` and `GATLING_MCP_CONTINUE_ON_RETRY=true` are always set, and
    `container.environment` cannot override them, because Container Apps ends every HTTP request at 240 seconds.
 3. Secrets come only from Key Vault: the model API key and the request state key are Key Vault references read through
    the user-assigned identity, never values in Terraform or in `container.environment`.

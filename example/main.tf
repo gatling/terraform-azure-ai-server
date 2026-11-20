@@ -19,7 +19,7 @@ module "ai-server" {
       name              = "<Model>"
       api-key-secret-id = "https://<Vault>.vault.azure.net/secrets/<ModelApiKeySecret>"
     }
-    # Lets a client that retries follow a conversion past 3 min 30 s, and ask stateless clients their questions
+    # Lets a client that retries follow a conversion past 3 min, and ask stateless clients their questions
     request-state-key-secret-id = "https://<Vault>.vault.azure.net/secrets/<RequestStateKeySecret>"
   }
 
