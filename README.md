@@ -150,10 +150,9 @@ when nobody converts. Azure may also run an extra replica for a short time durin
 
 ## Data
 
-The server's data resets at each restart. The module mounts no storage: the token counts and the audit trail, kept in
-`/deployments/data/gatling.db`, and the conversion history when you turn it on (`GATLING_CONVERSIONS_HISTORY_ENABLED`)
-live in the container's filesystem, and conversions, uploads and download links live in memory. A restart, a new
-revision or a secret rotation starts them over, along with the model token quota.
+The server keeps nothing across a restart: the module mounts no storage. A restart, a new revision or a secret rotation
+loses the conversions in progress, the uploads and the download links, which the server keeps in memory. It also
+resets the day's model token count, so the model token quota starts over.
 
 ## Secrets
 
