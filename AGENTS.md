@@ -42,7 +42,10 @@ Releases are made by hand: run the Release workflow on `main` from the Actions t
 `major`, or one of their `-milestone` forms). It tags `v<version>`, creates the GitHub release with `CHANGELOG.md` as
 its notes and resets `CHANGELOG.md` to `No changes` on `main`; a milestone is only tagged. Versions are semver, and the
 first release is `0.1.0`: run it with the bump `minor`, since a `patch` with no earlier tag gives `0.0.1`, the control
-plane's first tag.
+plane's first tag. The first time, once `v0.1.0` exists, a person publishes the module on the Terraform Registry by
+hand, as its [publishing page](https://developer.hashicorp.com/terraform/registry/modules/publish) says (Upload, sign
+in with GitHub, select this repository, Publish Module); the Registry then publishes each later `v<version>` tag
+through the webhook that first publish registers on the repository.
 
 ## Invariants
 
