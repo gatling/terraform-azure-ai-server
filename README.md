@@ -4,6 +4,8 @@ Terraform module to deploy [Gatling AI Server](https://docs.gatling.io/ai/server
 server that converts JMeter test plans into Gatling simulations for the AI assistants your users already work in
 (Claude Code, VS Code, Cursor, and others). Users sign in with their Gatling Enterprise account.
 
+![Your users' AI assistant reaches Gatling AI Server through the HTTPS ingress of an Azure Container Apps environment in your resource group, where the server runs as one container app with no volume and tool calls wait at most 3 minutes, under the 240 s request limit; it reads its secrets from your Azure Key Vault through a user-assigned managed identity, sends code snippets to your model endpoint and validates tokens against Gatling's sign-in service, where users sign in from their browser](https://github.com/gatling/terraform-azure-ai-server/raw/main/docs/architecture.png)
+
 ## Features
 
 - Deploys Gatling AI Server as an Azure Container App, with one replica, on the app's own HTTPS address
