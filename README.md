@@ -18,6 +18,23 @@ server that converts JMeter test plans into Gatling simulations for the AI assis
 ## Prerequisites
 
 - Terraform `>= 1.5` and the Azure CLI, signed in to your subscription
+- The `Microsoft.App` and `Microsoft.ManagedIdentity` resource providers registered in your subscription: azurerm 5,
+  which `>= 4.0` resolves to, registers none by default. Registering one needs its `register/action` permission, which
+  Contributor and Owner include. `Microsoft.KeyVault` is registered already, since your vault exists, and
+  `Microsoft.Authorization` is registered by default:
+
+  ```console
+  az provider register --namespace Microsoft.App --wait
+  az provider register --namespace Microsoft.ManagedIdentity --wait
+  ```
+
+  Check that each prints `Registered`:
+
+  ```console
+  az provider show --namespace Microsoft.App --query registrationState --output tsv
+  az provider show --namespace Microsoft.ManagedIdentity --query registrationState --output tsv
+  ```
+
 - An existing resource group
 - An existing Azure Key Vault, and the right to write its secrets and grant access to it. When the vault uses Azure
   RBAC, the default of new vaults: the Key Vault Secrets Officer role on it, which Owner does not include, and the
