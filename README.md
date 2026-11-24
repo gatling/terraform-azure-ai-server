@@ -12,10 +12,29 @@ server that converts JMeter test plans into Gatling simulations for the AI assis
 - Sets the server's public URL to that address
 - Reads the model API key and the request state key from Azure Key Vault through a user-assigned identity
 - Passes any other server setting as an environment variable
+- Pulls the image from a private registry: an Azure Container Registry through the identity, or any other registry
+  with a password from Key Vault
 
 ## Prerequisites
 
 - Terraform `>= 1.5` and the Azure CLI, signed in to your subscription
+- The `Microsoft.App` and `Microsoft.ManagedIdentity` resource providers registered in your subscription: azurerm 5,
+  which `>= 4.0` resolves to, registers none by default. Registering one needs its `register/action` permission, which
+  Contributor and Owner include. `Microsoft.KeyVault` is registered already, since your vault exists, and
+  `Microsoft.Authorization` is registered by default:
+
+  ```console
+  az provider register --namespace Microsoft.App --wait
+  az provider register --namespace Microsoft.ManagedIdentity --wait
+  ```
+
+  Check that each prints `Registered`:
+
+  ```console
+  az provider show --namespace Microsoft.App --query registrationState --output tsv
+  az provider show --namespace Microsoft.ManagedIdentity --query registrationState --output tsv
+  ```
+
 - An existing resource group
 - An existing Azure Key Vault, and the right to write its secrets and grant access to it. When the vault uses Azure
   RBAC, the default of new vaults: the Key Vault Secrets Officer role on it, which Owner does not include, and the
@@ -46,6 +65,7 @@ server that converts JMeter test plans into Gatling simulations for the AI assis
 
    module "ai_server" {
      source              = "gatling/ai-server/azure"
+     version             = "~> 0.1"
      resource_group_name = "<ResourceGroup>"
      location            = "<Region>"
      key_vault_id        = "/subscriptions/<SubscriptionUUID>/resourceGroups/<ResourceGroup>/providers/Microsoft.KeyVault/vaults/<Vault>"
@@ -98,7 +118,67 @@ server that converts JMeter test plans into Gatling simulations for the AI assis
 > points to the version Gatling published last.
 
 Azure can take a few minutes to apply a new role assignment. The module waits 60 seconds after granting the Key Vault
-Secrets User role; if the first `terraform apply` still fails because the identity cannot read a secret, run it again.
+Secrets User role, or the AcrPull role on a registry; if the first `terraform apply` still fails because the identity
+cannot read a secret or pull the image, run it again.
+
+## Private registry
+
+Without `container.registry`, the app pulls `container.image` anonymously. With it, in the module's call, the app signs
+in to the registry the image is in.
+
+From an Azure Container Registry, the app pulls through the identity, which the module grants the AcrPull role on the
+registry:
+
+```hcl
+container = {
+  image = "<Registry>.azurecr.io/gatling-ai-server:<Version>"
+  registry = {
+    server = "<Registry>.azurecr.io"
+    id     = "/subscriptions/<SubscriptionUUID>/resourceGroups/<ResourceGroup>/providers/Microsoft.ContainerRegistry/registries/<Registry>"
+  }
+}
+```
+
+Granting the role needs the right to create role assignments on the registry (Owner, User Access Administrator or Role
+Based Access Control Administrator). For the identity to pull, the registry must accept ARM audience tokens, as it does
+by default: `az acr config authentication-as-arm show -r <Registry>` must show the status `enabled`.
+
+A registry in the RBAC Registry + ABAC Repository Permissions mode does not honor AcrPull: the identity needs the
+Container Registry Repository Reader role instead. The module cannot tell the modes apart, since azurerm's
+`azurerm_container_registry` data source does not expose a registry's mode, so it grants AcrPull. For such a registry,
+which `az acr show --name <Registry> --query roleAssignmentMode --output tsv` shows as `AbacRepositoryPermissions`:
+
+1. Run `terraform apply`. It creates the identity, `<name>-identity` (`gatling-ai-server-identity` by default), then
+   fails, since the app cannot pull the image.
+2. Grant the identity the Container Registry Repository Reader role on the registry, with `<PrincipalId>` the ID the
+   first command prints and `<RegistryId>` the registry's resource ID, `container.registry.id`:
+
+   ```console
+   az identity show --name gatling-ai-server-identity --resource-group <ResourceGroup> --query principalId --output tsv
+   az role assignment create --role "Container Registry Repository Reader" --scope <RegistryId> \
+     --assignee-object-id <PrincipalId> --assignee-principal-type ServicePrincipal
+   ```
+
+3. Run `terraform apply` again. Azure can take a few minutes to apply the role; if the app still cannot pull the image,
+   run it again.
+
+From any other registry, the app pulls with a username and a password, which it reads from your Key Vault through the
+identity:
+
+```console
+az keyvault secret set --vault-name <Vault> --name gatling-ai-registry-password --value "<Password>"
+```
+
+```hcl
+container = {
+  image = "<RegistryHost>/gatling-ai-server:<Version>"
+  registry = {
+    server             = "<RegistryHost>"
+    username           = "<Username>"
+    password_secret_id = "https://<Vault>.vault.azure.net/secrets/gatling-ai-registry-password"
+  }
+}
+```
 
 ## Inputs
 
@@ -112,6 +192,10 @@ Secrets User role; if the first `terraform apply` still fails because the identi
 | `container.image`                    | The server's image.                                                                                                                                                                     | `gatlingcorp/gatling-ai-server:latest` |
 | `container.cpu`, `container.memory`  | vCPU and memory, a Consumption pair whose memory is twice the CPU, from `0.25` and `0.5Gi` to `2` and `4Gi`. The JVM's heap may grow to 75% of the memory.                              | `1.0`, `2Gi`                           |
 | `container.environment`              | The server's other settings, as environment variables: the [configuration reference](https://docs.gatling.io/ai/server/configuration/) lists them. It cannot set the variables the module sets, under any profile, nor pass them as `-D` system properties. | `{}`                                   |
+| `container.registry`                 | The private registry to pull `container.image` from, as in [Private registry](#private-registry). Without it, the image is pulled anonymously.                                          | `null`                                 |
+| `container.registry.server`          | The registry's host, such as `myregistry.azurecr.io`, with no scheme and no path.                                                                                                       | required                               |
+| `container.registry.id`              | Resource ID of an Azure Container Registry: the module grants the identity the AcrPull role on it, and the app pulls through the identity. Set it alone, or `username` and `password_secret_id`. | `null`                                 |
+| `container.registry.username`, `container.registry.password_secret_id` | Any other registry: the username, and the Key Vault secret ID of its password, in the `key_vault_id` vault, which the app reads through the identity. | `null`                                 |
 | `server.model.base_url`              | The root of the OpenAI-compatible model endpoint, HTTPS.                                                                                                                                | required                               |
 | `server.model.name`                  | The model's name at the provider.                                                                                                                                                       | required                               |
 | `server.model.api_key_secret_id`     | Key Vault secret ID of the model API key.                                                                                                                                               | required                               |

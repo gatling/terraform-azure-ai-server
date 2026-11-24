@@ -51,12 +51,18 @@ variable "key_vault_authorization" {
 }
 
 variable "container" {
-  description = "The server's container: its image, CPU and memory, and the server's optional settings as environment variables."
+  description = "The server's container: its image, CPU and memory, the server's optional settings as environment variables, and the private registry to pull the image from."
   type = object({
     image       = optional(string, "gatlingcorp/gatling-ai-server:latest")
     cpu         = optional(number, 1.0)
     memory      = optional(string, "2Gi")
     environment = optional(map(string), {})
+    registry = optional(object({
+      server             = string
+      id                 = optional(string)
+      username           = optional(string)
+      password_secret_id = optional(string)
+    }))
   })
   default = {}
 
@@ -81,6 +87,32 @@ variable "container" {
       !can(regex("-D(%[^.]+\\.)?gatling\\.(server\\.(public-base-url|sync-timeout)|mcp\\.(continue-on-retry|request-state-key)|model\\.endpoint\\.(base-url|model|api-key))", value))
     ])
     error_message = "container.environment must not pass a system property for a setting the module sets (-Dgatling.server.sync-timeout, -D%prod.gatling.server.sync-timeout and the like)."
+  }
+
+  validation {
+    condition     = var.container.registry == null || can(regex("^[^/\\s]+$", var.container.registry.server))
+    error_message = "container.registry.server must be the registry's host, such as myregistry.azurecr.io, with no scheme and no path."
+  }
+
+  # try() and can() guard the attributes of a null registry: Terraform 1.5 evaluates both sides of || and &&.
+  validation {
+    condition = var.container.registry == null || try(
+      var.container.registry.id != null
+      ? var.container.registry.username == null && var.container.registry.password_secret_id == null
+      : try(length(var.container.registry.username) > 0, false) && var.container.registry.password_secret_id != null,
+      false
+    )
+    error_message = "container.registry must set either id, or both a non-empty username and password_secret_id."
+  }
+
+  validation {
+    condition     = try(var.container.registry.id, null) == null || can(regex("(?i)^/subscriptions/[^/]+/resourceGroups/[^/]+/providers/Microsoft\\.ContainerRegistry/registries/[^/]+$", var.container.registry.id))
+    error_message = "container.registry.id must be a container registry resource ID: /subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.ContainerRegistry/registries/<name>."
+  }
+
+  validation {
+    condition     = try(var.container.registry.password_secret_id, null) == null || can(regex("^https://[^/]+/secrets/[^/]+(/[^/]+)?$", var.container.registry.password_secret_id))
+    error_message = "container.registry.password_secret_id must be a Key Vault secret ID: https://<vault>.vault.azure.net/secrets/<name>."
   }
 }
 

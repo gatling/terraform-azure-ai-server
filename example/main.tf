@@ -26,13 +26,23 @@ module "ai_server" {
   # name                    = "gatling-ai-server"
   # key_vault_authorization = "rbac"
   # container = {
-  #   image  = "gatlingcorp/gatling-ai-server:<Version>"
+  #   # From the registry below; without one, "gatlingcorp/gatling-ai-server:<Version>"
+  #   image  = "<Registry>.azurecr.io/gatling-ai-server:<Version>"
   #   cpu    = 1.0
   #   memory = "2Gi"
   #   # The server's optional settings
   #   # Reference: https://docs.gatling.io/ai/server/configuration/
   #   environment = {
   #     QUARKUS_LOG_CONSOLE_JSON_ENABLED = "true"
+  #   }
+  #   # A private registry for the image: an Azure Container Registry, pulled through the module's identity
+  #   registry = {
+  #     server = "<Registry>.azurecr.io"
+  #     id     = "/subscriptions/<SubscriptionUUID>/resourceGroups/<ResourceGroup>/providers/Microsoft.ContainerRegistry/registries/<Registry>"
+  #     # Or any other registry, its host in server and in image, and in place of id: its username, and its password
+  #     # in the Key Vault
+  #     # username           = "<Username>"
+  #     # password_secret_id = "https://<Vault>.vault.azure.net/secrets/<RegistryPasswordSecret>"
   #   }
   # }
   # tags = {}

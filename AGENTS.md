@@ -42,7 +42,10 @@ Releases are made by hand: run the Release workflow on `main` from the Actions t
 `major`, or one of their `-milestone` forms). It tags `v<version>`, creates the GitHub release with `CHANGELOG.md` as
 its notes and resets `CHANGELOG.md` to `No changes` on `main`; a milestone is only tagged. Versions are semver, and the
 first release is `0.1.0`: run it with the bump `minor`, since a `patch` with no earlier tag gives `0.0.1`, the control
-plane's first tag.
+plane's first tag. The first time, once `v0.1.0` exists, a person publishes the module on the Terraform Registry by
+hand, as its [publishing page](https://developer.hashicorp.com/terraform/registry/modules/publish) says (Upload, sign
+in with GitHub, select this repository, Publish Module); the Registry then publishes each later `v<version>` tag
+through the webhook that first publish registers on the repository.
 
 ## Invariants
 
@@ -52,8 +55,8 @@ A change must keep these true:
    uploads and downloads in memory; a second replica would share none of them.
 2. `GATLING_SERVER_SYNC_TIMEOUT=PT3M` and `GATLING_MCP_CONTINUE_ON_RETRY=true` are always set, and
    `container.environment` cannot override them, because Container Apps ends every HTTP request at 240 seconds.
-3. Secrets come only from Key Vault: the model API key and the request state key are Key Vault references read through
-   the user-assigned identity, never values in Terraform or in `container.environment`.
+3. Secrets come only from Key Vault: the model API key, the request state key and a registry's password are Key Vault
+   references read through the user-assigned identity, never values in Terraform or in `container.environment`.
 4. The public base URL equals the app's FQDN: `GATLING_SERVER_PUBLIC_BASE_URL` is
    `https://<name>.<environment default_domain>`, which a postcondition checks against `ingress[0].fqdn`.
 5. The data is ephemeral: no volume and no storage account, and the README says the server's data resets at each
