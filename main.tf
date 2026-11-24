@@ -4,7 +4,7 @@ locals {
   public_base_url = "https://${var.name}.${azurerm_container_app_environment.gatling_container_env.default_domain}"
   environment = merge(var.container.environment, {
     GATLING_SERVER_PUBLIC_BASE_URL  = local.public_base_url
-    GATLING_MODEL_ENDPOINT_BASE_URL = var.server.model.base-url
+    GATLING_MODEL_ENDPOINT_BASE_URL = var.server.model.base_url
     GATLING_MODEL_ENDPOINT_MODEL    = var.server.model.name
     # Container Apps ends every HTTP request at 240 s: a tool call waits 3 min, 60 s under it as the server asks of
     # any proxy, then hands a conversion still running back to a client on a stateless MCP session, which retries.
@@ -15,15 +15,15 @@ locals {
     [
       {
         name        = "GATLING_MODEL_ENDPOINT_API_KEY"
-        secret-name = "model-api-key"
-        secret-id   = var.server.model.api-key-secret-id
+        secret_name = "model-api-key"
+        secret_id   = var.server.model.api_key_secret_id
       }
     ],
-    var.server.request-state-key-secret-id != null ? [
+    var.server.request_state_key_secret_id != null ? [
       {
         name        = "GATLING_MCP_REQUEST_STATE_KEY"
-        secret-name = "mcp-request-state-key"
-        secret-id   = var.server.request-state-key-secret-id
+        secret_name = "mcp-request-state-key"
+        secret_id   = var.server.request_state_key_secret_id
       }
     ] : []
   )
