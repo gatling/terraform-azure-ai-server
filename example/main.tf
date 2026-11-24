@@ -34,6 +34,14 @@ module "ai_server" {
   #   environment = {
   #     QUARKUS_LOG_CONSOLE_JSON_ENABLED = "true"
   #   }
+  #   # A private registry for the image: an Azure Container Registry, pulled through the module's identity
+  #   registry = {
+  #     server = "<Registry>.azurecr.io"
+  #     id     = "/subscriptions/<SubscriptionUUID>/resourceGroups/<ResourceGroup>/providers/Microsoft.ContainerRegistry/registries/<Registry>"
+  #     # Or any other registry, in place of id: its username, and its password in the Key Vault
+  #     # username           = "<Username>"
+  #     # password_secret_id = "https://<Vault>.vault.azure.net/secrets/<RegistryPasswordSecret>"
+  #   }
   # }
   # tags = {}
 }

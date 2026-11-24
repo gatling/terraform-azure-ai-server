@@ -27,4 +27,8 @@ locals {
       }
     ] : []
   )
+  # Pull with the identity, or with a username and password. Told apart by the username, which is known at plan time
+  # even when the registry's ID comes from a registry created in the same configuration.
+  registry_identity = var.container.registry != null && try(var.container.registry.username, null) == null
+  registry_password = var.container.registry != null && try(var.container.registry.username, null) != null
 }

@@ -52,8 +52,8 @@ A change must keep these true:
    uploads and downloads in memory; a second replica would share none of them.
 2. `GATLING_SERVER_SYNC_TIMEOUT=PT3M` and `GATLING_MCP_CONTINUE_ON_RETRY=true` are always set, and
    `container.environment` cannot override them, because Container Apps ends every HTTP request at 240 seconds.
-3. Secrets come only from Key Vault: the model API key and the request state key are Key Vault references read through
-   the user-assigned identity, never values in Terraform or in `container.environment`.
+3. Secrets come only from Key Vault: the model API key, the request state key and a registry's password are Key Vault
+   references read through the user-assigned identity, never values in Terraform or in `container.environment`.
 4. The public base URL equals the app's FQDN: `GATLING_SERVER_PUBLIC_BASE_URL` is
    `https://<name>.<environment default_domain>`, which a postcondition checks against `ingress[0].fqdn`.
 5. The data is ephemeral: no volume and no storage account, and the README says the server's data resets at each

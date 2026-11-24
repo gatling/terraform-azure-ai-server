@@ -36,6 +36,26 @@ resource "azurerm_container_app" "gatling_container" {
     }
   }
 
+  dynamic "secret" {
+    for_each = local.registry_password ? [var.container.registry.password_secret_id] : []
+    content {
+      name                = "registry-password"
+      key_vault_secret_id = secret.value
+      identity            = azurerm_user_assigned_identity.gatling_identity.id
+    }
+  }
+
+  # Without it, Container Apps pulls the image anonymously.
+  dynamic "registry" {
+    for_each = var.container.registry != null ? [var.container.registry] : []
+    content {
+      server               = registry.value.server
+      identity             = local.registry_identity ? azurerm_user_assigned_identity.gatling_identity.id : null
+      username             = registry.value.username
+      password_secret_name = local.registry_password ? "registry-password" : null
+    }
+  }
+
   template {
     min_replicas = 1
     max_replicas = 1
@@ -95,5 +115,6 @@ resource "azurerm_container_app" "gatling_container" {
   depends_on = [
     azurerm_key_vault_access_policy.container_app_policy,
     time_sleep.key_vault_role_propagation,
+    time_sleep.acr_pull_role_propagation,
   ]
 }
