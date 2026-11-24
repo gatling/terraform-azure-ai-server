@@ -5,3 +5,4 @@
 - Check the server's readiness on `/q/health/ready`, with startup and readiness probes.
 - Run `gatlingcorp/gatling-ai-server:latest` by default, with 1 vCPU and 2 GiB of memory.
 - Output the server's `url` and the `container_app_id`.
+- Mount no volume: the server keeps nothing across a restart, and the README lists what a restart resets.
