@@ -65,6 +65,7 @@ server that converts JMeter test plans into Gatling simulations for the AI assis
 
    module "ai_server" {
      source              = "gatling/ai-server/azure"
+     version             = "~> 0.1"
      resource_group_name = "<ResourceGroup>"
      location            = "<Region>"
      key_vault_id        = "/subscriptions/<SubscriptionUUID>/resourceGroups/<ResourceGroup>/providers/Microsoft.KeyVault/vaults/<Vault>"
