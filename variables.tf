@@ -99,10 +99,10 @@ variable "container" {
     condition = var.container.registry == null || try(
       var.container.registry.id != null
       ? var.container.registry.username == null && var.container.registry.password_secret_id == null
-      : var.container.registry.username != null && var.container.registry.password_secret_id != null,
+      : try(length(var.container.registry.username) > 0, false) && var.container.registry.password_secret_id != null,
       false
     )
-    error_message = "container.registry must set either id, or both username and password_secret_id."
+    error_message = "container.registry must set either id, or both a non-empty username and password_secret_id."
   }
 
   validation {
