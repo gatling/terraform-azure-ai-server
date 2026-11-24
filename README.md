@@ -140,9 +140,26 @@ container = {
 
 Granting the role needs the right to create role assignments on the registry (Owner, User Access Administrator or Role
 Based Access Control Administrator). For the identity to pull, the registry must accept ARM audience tokens, as it does
-by default: `az acr config authentication-as-arm show -r <Registry>` must show the status `enabled`. A registry in the
-RBAC Registry + ABAC Repository Permissions mode does not honor AcrPull: grant the identity, `<name>-identity`, the
-Container Registry Repository Reader role on it.
+by default: `az acr config authentication-as-arm show -r <Registry>` must show the status `enabled`.
+
+A registry in the RBAC Registry + ABAC Repository Permissions mode does not honor AcrPull: the identity needs the
+Container Registry Repository Reader role instead. The module cannot tell the modes apart, since azurerm's
+`azurerm_container_registry` data source does not expose a registry's mode, so it grants AcrPull. For such a registry,
+which `az acr show --name <Registry> --query roleAssignmentMode --output tsv` shows as `AbacRepositoryPermissions`:
+
+1. Run `terraform apply`. It creates the identity, `<name>-identity` (`gatling-ai-server-identity` by default), then
+   fails, since the app cannot pull the image.
+2. Grant the identity the Container Registry Repository Reader role on the registry, with `<PrincipalId>` the ID the
+   first command prints and `<RegistryId>` the registry's resource ID, `container.registry.id`:
+
+   ```console
+   az identity show --name gatling-ai-server-identity --resource-group <ResourceGroup> --query principalId --output tsv
+   az role assignment create --role "Container Registry Repository Reader" --scope <RegistryId> \
+     --assignee-object-id <PrincipalId> --assignee-principal-type ServicePrincipal
+   ```
+
+3. Run `terraform apply` again. Azure can take a few minutes to apply the role; if the app still cannot pull the image,
+   run it again.
 
 From any other registry, the app pulls with a username and a password, which it reads from your Key Vault through the
 identity:
