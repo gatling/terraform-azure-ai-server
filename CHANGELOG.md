@@ -7,3 +7,4 @@
 - Run `gatlingcorp/gatling-ai-server:latest` by default, with 1 vCPU and 2 GiB of memory.
 - Output the server's `url` and the `container_app_id`.
 - Mount no volume: the server keeps nothing across a restart, and the README lists what a restart resets.
+- Search the EcommApp sample by the product name its CSV defines: its Search request read `${product_name}`, which nothing sets, so JMeter and the converted simulation both sent that text as written.
