@@ -1,10 +1,1 @@
-- Deploy Gatling AI Server on Azure Container Apps: one replica in single revision mode, with external HTTPS ingress on the app's own address, which the module sets as `GATLING_SERVER_PUBLIC_BASE_URL`.
-- Read the model API key and the optional request state key from Azure Key Vault through a user-assigned identity, granted the `Key Vault Secrets User` role on the vault by default, or an access policy with `key_vault_authorization = "access-policy"`.
-- Set `GATLING_SERVER_SYNC_TIMEOUT=PT3M` and `GATLING_MCP_CONTINUE_ON_RETRY=true`, 60 seconds under the 240 seconds Container Apps gives each HTTP request.
-- Pass the server's other settings as environment variables with `container.environment`.
-- Pull the image from a private registry with `container.registry`: an Azure Container Registry through the identity, which the module grants the `AcrPull` role on it, or any other registry with a username and a password from Key Vault.
-- Check the server's readiness on `/q/health/ready`, with startup and readiness probes.
-- Run `gatlingcorp/gatling-ai-server:latest` by default, with 1 vCPU and 2 GiB of memory.
-- Output the server's `url` and the `container_app_id`.
-- Mount no volume: the server keeps nothing across a restart, and the README lists what a restart resets.
-- Search the EcommApp sample by the product name its CSV defines: its Search request read `${product_name}`, which nothing sets, so JMeter and the converted simulation both sent that text as written.
+No changes
